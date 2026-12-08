@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.env.*.local
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+backups/
+postgres_data/
+
+# graphify-axet
+.graphify/

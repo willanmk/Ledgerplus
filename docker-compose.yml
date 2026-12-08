@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledgrelens_user
+      POSTGRES_PASSWORD: ledgrelens_password
+      POSTGRES_DB: ledgrelens
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgrelens_user -d ledgrelens"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://ledgrelens_user:ledgrelens_password@db:5432/ledgrelens
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me}
+      DEFAULT_TIMEZONE: ${DEFAULT_TIMEZONE:-Africa/Johannesburg}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-ZAR}
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./backups:/app/backups
+    command: sh -c "npm run db:migrate && npm run db:seed && npm run dev:backend"
+
+volumes:
+  postgres_data:
